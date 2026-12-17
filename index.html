@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="es-ES">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080a0f">
+<title>Metavista — Sistemas cuantitativos automatizados</title>
+<meta name="description" content="Metavista: sistemas cuantitativos automatizados para cripto y perpetuos de acciones, con backtests fuera de muestra y telemetría pública en vivo en modo paper trading.">
+<meta property="og:title" content="Metavista — Sistemas cuantitativos automatizados">
+<meta property="og:description" content="Datos reales, cero promesas vacías. Telemetría en vivo (modo paper trading / simulación).">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e121a'/%3E%3Cpath d='M7 22V10l9 7 9-7v12' fill='none' stroke='%2334d399' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='17' r='2' fill='%2322d3ee'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080a0f; --bg-2:#0b0e14; --card:#0e121a; --card-2:#111722;
+  --line:rgba(255,255,255,.07); --line-2:rgba(255,255,255,.12);
+  --text:#e7ecf3; --muted:#8b96a8; --dim:#5f6b7d;
+  --emerald:#34d399; --emerald-2:#10b981; --cyan:#22d3ee; --rose:#fb7185; --amber:#fbbf24;
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --r:16px; --max:1180px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(900px 500px at 15% -10%, rgba(16,185,129,.13), transparent 60%),
+    radial-gradient(700px 420px at 95% 5%, rgba(34,211,238,.09), transparent 60%),
+    linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px) 0 0/100% 64px,
+    linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px) 0 0/64px 100%;
+  -webkit-mask-image:linear-gradient(#000 0%, #000 55%, transparent 100%);mask-image:linear-gradient(#000 0%, #000 55%, transparent 100%)}
+a{color:inherit;text-decoration:none}
+img,svg{display:block;max-width:100%}
+button{font:inherit;cursor:pointer}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 20px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.skip{position:absolute;left:-9999px;top:8px;background:var(--emerald);color:#04130d;padding:8px 12px;border-radius:8px;z-index:100}
+.skip:focus{left:12px}
+
+/* Header */
+.hdr{position:sticky;top:0;z-index:50;background:rgba(8,10,15,.72);backdrop-filter:saturate(160%) blur(14px);-webkit-backdrop-filter:saturate(160%) blur(14px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:66px;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em;font-size:18px}
+.brand .mark{width:30px;height:30px;flex:none}
+.brand span em{font-style:normal;color:var(--emerald)}
+.links{display:none;gap:28px;font-size:14.5px;color:var(--muted)}
+.links a{transition:color .15s}
+.links a:hover{color:var(--text)}
+.nav-right{display:flex;align-items:center;gap:10px}
+.burger{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;border:1px solid var(--line-2);background:transparent;color:var(--text)}
+.mnav{display:none;border-top:1px solid var(--line);padding:10px 20px 16px}
+.mnav.open{display:block}
+.mnav a{display:block;padding:12px 4px;color:var(--muted);border-bottom:1px solid var(--line)}
+.mnav a:last-child{border-bottom:0}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border-radius:12px;font-weight:600;font-size:15px;border:1px solid transparent;transition:transform .12s, background .15s, border-color .15s, box-shadow .15s;white-space:nowrap}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:linear-gradient(180deg,#3ee0a6,#10b981);color:#03140c;box-shadow:0 0 0 1px rgba(52,211,153,.35), 0 10px 30px -12px rgba(16,185,129,.55)}
+.btn-primary:hover{box-shadow:0 0 0 1px rgba(52,211,153,.6), 0 14px 34px -12px rgba(16,185,129,.7)}
+.btn-ghost{background:rgba(255,255,255,.03);border-color:var(--line-2);color:var(--text)}
+.btn-ghost:hover{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.2)}
+.btn-sm{padding:9px 14px;font-size:14px;border-radius:10px}
+.btn-block{width:100%}
+.nav-cta{display:none}
+
+/* Hero */
+.hero{padding:56px 0 36px}
+.hero-grid{display:grid;gap:40px}
+.badge{display:inline-flex;align-items:center;gap:9px;padding:6px 12px 6px 10px;border-radius:999px;border:1px solid rgba(52,211,153,.28);background:rgba(16,185,129,.08);color:#9af0cf;font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;font-weight:500}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--emerald);box-shadow:0 0 0 0 rgba(52,211,153,.6);animation:pulse 2s infinite;flex:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.55)}70%{box-shadow:0 0 0 8px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+h1{font-size:clamp(34px,7.2vw,60px);line-height:1.05;letter-spacing:-.035em;font-weight:800;margin:20px 0 18px}
+h1 .grad{background:linear-gradient(90deg,#6ee7b7,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--muted);font-size:clamp(16px,2vw,18.5px);max-width:620px;margin:0 0 28px}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px}
+.kpis{display:grid;grid-template-columns:1fr;gap:10px;margin-top:34px}
+.kpi{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.025),rgba(255,255,255,.01))}
+.kpi .k{color:var(--muted);font-size:13.5px;display:flex;align-items:center;gap:8px}
+.kpi .v{font-family:var(--mono);font-weight:600;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi .v small{color:var(--dim);font-weight:400;font-size:12px;margin-left:4px}
+
+/* Hero panel */
+.panel{border:1px solid var(--line-2);border-radius:20px;background:linear-gradient(180deg,#0f141d,#0c1017);box-shadow:0 30px 80px -40px rgba(0,0,0,.9);overflow:hidden}
+.panel-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.panel-h .t{display:flex;align-items:center;gap:8px;color:var(--text);font-weight:600}
+.panel-b{padding:6px 18px 14px}
+.mini-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.mini-row:last-child{border-bottom:0}
+.mini-row .n{font-weight:600;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini-row .s{font-size:12px;color:var(--dim);font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-row .r{font-family:var(--mono);font-weight:600;font-size:14.5px;text-align:right;font-variant-numeric:tabular-nums}
+.panel-f{padding:12px 18px;border-top:1px solid var(--line);font-size:12px;color:var(--dim);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+/* Sections */
+section{padding:64px 0}
+.sec-head{max-width:720px;margin-bottom:30px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--cyan);text-transform:uppercase;margin-bottom:10px}
+h2{font-size:clamp(26px,4.4vw,38px);line-height:1.12;letter-spacing:-.03em;margin:0 0 12px;font-weight:750}
+.sec-head p{color:var(--muted);margin:0}
+.tag-paper{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:#9af0cf;border:1px solid rgba(52,211,153,.25);background:rgba(16,185,129,.07);padding:4px 9px;border-radius:999px}
+
+/* Telemetry toolbar */
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.seg{display:inline-flex;padding:4px;border-radius:12px;border:1px solid var(--line-2);background:rgba(255,255,255,.02);gap:2px;max-width:100%;overflow-x:auto}
+.seg button{border:0;background:transparent;color:var(--muted);padding:8px 13px;border-radius:9px;font-size:13.5px;font-weight:500;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:rgba(52,211,153,.13);color:#b8f5dc;box-shadow:inset 0 0 0 1px rgba(52,211,153,.28)}
+.live-meta{font-family:var(--mono);font-size:12px;color:var(--dim)}
+
+.live-grid{display:grid;gap:20px}
+.bot-grid{display:grid;grid-template-columns:1fr;gap:14px}
+.bot{position:relative;border:1px solid var(--line);border-radius:var(--r);background:linear-gradient(180deg,var(--card-2),var(--card));padding:18px;transition:border-color .15s, transform .15s;overflow:hidden}
+.bot:hover{border-color:var(--line-2);transform:translateY(-1px)}
+.bot.feat::before{content:"";position:absolute;inset:0 auto 0 0;width:2px;background:linear-gradient(180deg,var(--emerald),var(--cyan))}
+.bot-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.bot-name{font-weight:650;font-size:15.5px;letter-spacing:-.01em;word-break:break-word}
+.bot-cat{display:inline-block;margin-top:6px;font-family:var(--mono);font-size:11px;color:var(--muted);border:1px solid var(--line-2);padding:2px 8px;border-radius:999px}
+.bot-roi{font-family:var(--mono);font-weight:600;font-size:20px;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.bot-roi small{display:block;font-size:10.5px;color:var(--dim);font-weight:400;letter-spacing:.06em}
+.spark{width:100%;height:46px;margin:12px 0 6px}
+.bot-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;padding-top:12px;border-top:1px solid var(--line)}
+.bot-stats div{min-width:0}
+.bot-stats dt{font-size:11px;color:var(--dim);margin:0}
+.bot-stats dd{margin:2px 0 0;font-family:var(--mono);font-size:13.5px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pos{color:var(--emerald)} .neg{color:var(--rose)} .flat{color:var(--muted)}
+.status-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--emerald);margin-right:6px;vertical-align:middle}
+.status-dot.off{background:var(--dim)}
+
+/* Activity feed */
+.feed{border:1px solid var(--line);border-radius:var(--r);background:var(--card);overflow:hidden;align-self:start}
+.feed-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.feed-h h3{margin:0;font-size:15px;font-weight:650}
+.feed ul{list-style:none;margin:0;padding:0;max-height:640px;overflow-y:auto}
+.feed li{display:grid;grid-template-columns:auto 1fr;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.feed li:last-child{border-bottom:0}
+.kind{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;padding:3px 7px;border-radius:6px;height:fit-content;margin-top:2px;border:1px solid var(--line-2);color:var(--muted)}
+.kind.open{color:#9af0cf;border-color:rgba(52,211,153,.3);background:rgba(16,185,129,.08)}
+.kind.close{color:#a5f0fb;border-color:rgba(34,211,238,.3);background:rgba(34,211,238,.07)}
+.ev-top{display:flex;justify-content:space-between;gap:8px;font-size:12.5px}
+.ev-bot{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev-t{font-family:var(--mono);color:var(--dim);font-size:11.5px;flex:none}
+.ev-txt{color:var(--muted);font-family:var(--mono);font-size:12px;line-height:1.5;margin-top:3px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.feed-f{padding:10px 16px;border-top:1px solid var(--line);font-size:11.5px;color:var(--dim)}
+.state{padding:28px 18px;text-align:center;color:var(--muted);font-size:14px;border:1px dashed var(--line-2);border-radius:var(--r)}
+.skel{height:150px;border-radius:var(--r);border:1px solid var(--line);background:linear-gradient(90deg,var(--card) 25%,#141a26 50%,var(--card) 75%);background-size:200% 100%;animation:sh 1.4s infinite}
+@keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* How it works */
+.steps{display:grid;gap:14px;counter-reset:step}
+.step{border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:22px;position:relative}
+.step .num{font-family:var(--mono);font-size:12px;color:var(--emerald);border:1px solid rgba(52,211,153,.3);width:34px;height:34px;border-radius:10px;display:grid;place-items:center;margin-bottom:14px;background:rgba(16,185,129,.06)}
+.step h3{margin:0 0 8px;font-size:17px;font-weight:650}
+.step p{margin:0;color:var(--muted);font-size:14.5px}
+
+/* Plans */
+.plans{display:grid;gap:16px;align-items:stretch}
+.plan{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:20px;background:linear-gradient(180deg,var(--card-2),var(--card));padding:26px 22px;position:relative}
+.plan.hl{border-color:rgba(52,211,153,.45);box-shadow:0 0 0 1px rgba(52,211,153,.15), 0 30px 70px -40px rgba(16,185,129,.5)}
+.plan .ribbon{position:absolute;top:-11px;left:22px;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;background:linear-gradient(90deg,#34d399,#22d3ee);color:#03140c;padding:4px 10px;border-radius:999px;font-weight:600}
+.plan h3{margin:0;font-size:20px;font-weight:700}
+.plan .tl{color:var(--muted);font-size:14px;margin-top:2px}
+.plan .price{margin:18px 0 2px;font-family:var(--mono);font-size:30px;font-weight:600;letter-spacing:-.02em}
+.plan .price span{display:block;font-size:13px;color:var(--dim);font-weight:400;margin:4px 0 0}
+.plan .pnote{font-size:12.5px;color:var(--dim)}
+.plan ul{list-style:none;padding:0;margin:18px 0 22px;display:grid;gap:10px;flex:1}
+.plan li{display:flex;gap:10px;font-size:14.5px;color:#c6cfdb}
+.plan li svg{flex:none;margin-top:4px}
+.plans-note{margin-top:14px;font-size:12.5px;color:var(--dim)}
+
+/* BTC */
+.btc{margin-top:22px;display:grid;gap:20px;border:1px solid var(--line-2);border-radius:20px;background:radial-gradient(600px 200px at 0% 0%, rgba(247,147,26,.08), transparent 60%), var(--card);padding:24px 20px}
+.btc h3{margin:0 0 6px;font-size:19px;display:flex;align-items:center;gap:10px}
+.btc p{margin:0;color:var(--muted);font-size:14.5px}
+.addr-label{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--dim);margin:16px 0 8px}
+.addr{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.addr code{flex:1 1 240px;min-width:0;font-family:var(--mono);font-size:13.5px;padding:12px 14px;border-radius:12px;border:1px dashed rgba(251,191,36,.35);background:rgba(251,191,36,.05);color:#fcd88a;overflow-wrap:anywhere}
+.addr code.ok{border-style:solid;border-color:var(--line-2);background:rgba(255,255,255,.03);color:var(--text)}
+.btc-steps{margin:16px 0 0;padding-left:18px;color:var(--muted);font-size:13.5px;display:grid;gap:6px}
+.btc-cta{display:flex;flex-direction:column;gap:10px;justify-content:center}
+.copied{font-size:12.5px;color:var(--emerald);min-height:18px}
+
+/* FAQ */
+.faq{display:grid;gap:10px;max-width:860px}
+details{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:0 18px}
+details[open]{border-color:var(--line-2)}
+summary{list-style:none;cursor:pointer;padding:17px 34px 17px 0;font-weight:600;position:relative;font-size:15.5px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";position:absolute;right:4px;top:50%;width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translateY(-70%) rotate(45deg);transition:transform .2s}
+details[open] summary::after{transform:translateY(-30%) rotate(-135deg)}
+details p{margin:0 0 18px;color:var(--muted);font-size:14.5px}
+
+/* Footer */
+footer{border-top:1px solid var(--line);padding:44px 0 40px;background:var(--bg-2);margin-top:20px}
+.foot-grid{display:grid;gap:26px}
+.foot-links{display:flex;flex-wrap:wrap;gap:18px;font-size:14px;color:var(--muted)}
+.foot-links a:hover{color:var(--text)}
+.disclaimer{border:1px solid var(--line);border-radius:14px;padding:16px 18px;color:var(--muted);font-size:13px;line-height:1.65;background:rgba(255,255,255,.015)}
+.disclaimer strong{color:#c6cfdb;font-weight:600}
+.copy{color:var(--dim);font-size:12.5px}
+
+@media (min-width:640px){
+  .kpis{grid-template-columns:repeat(3,1fr)}
+  .kpi{flex-direction:column;align-items:flex-start;gap:6px}
+  .bot-grid{grid-template-columns:repeat(2,1fr)}
+  .steps{grid-template-columns:repeat(3,1fr)}
+  .plans{grid-template-columns:repeat(3,1fr)}
+}
+@media (min-width:900px){
+  .links{display:flex}
+  .burger{display:none}
+  .mnav{display:none!important}
+  .nav-cta{display:inline-flex}
+  .hero{padding:84px 0 48px}
+  .hero-grid{grid-template-columns:1.15fr .85fr;align-items:center;gap:48px}
+  .live-grid{grid-template-columns:1.55fr 1fr}
+  .bot-grid{grid-template-columns:repeat(2,1fr)}
+  .btc{grid-template-columns:1.5fr 1fr;padding:30px}
+  .foot-grid{grid-template-columns:1fr auto;align-items:start}
+  section{padding:84px 0}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+
+<header class="hdr">
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="Metavista, inicio">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0e121a" stroke="rgba(255,255,255,.12)"/><path d="M7 22V10l9 7 9-7v12" fill="none" stroke="#34d399" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="16" cy="17" r="2" fill="#22d3ee"/></svg>
+      <span>Meta<em>vista</em></span>
+    </a>
+    <nav class="links" aria-label="Principal">
+      <a href="#estrategias">Estrategias</a>
+      <a href="#directo">En directo</a>
+      <a href="#planes">Planes</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-right">
+      <a class="btn btn-ghost btn-sm nav-cta tg-link" href="#" target="_blank" rel="noopener">Contactar por Telegram</a>
+      <button class="burger" id="burger" aria-label="Abrir menú" aria-expanded="false" aria-controls="mnav">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="mnav" id="mnav" aria-label="Menú móvil">
+    <a href="#estrategias">Estrategias</a>
+    <a href="#directo">En directo</a>
+    <a href="#planes">Planes</a>
+    <a href="#faq">FAQ</a>
+    <a class="tg-link" href="#" target="_blank" rel="noopener">Contactar por Telegram</a>
+  </nav>
+</header>
+
+<main id="contenido">
+  <span id="top"></span>
+  <!-- HERO -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="badge"><span class="dot" aria-hidden="true"></span>TELEMETRÍA EN DIRECTO · PAPER TRADING</span>
+        <h1 id="hero-title">Sistemas cuantitativos automatizados. <span class="grad">Datos reales, cero promesas vacías.</span></h1>
+        <p class="lead">Metavista desarrolla bots de trading sistemático para cripto y perpetuos de acciones. Cada estrategia se evalúa con backtests fuera de muestra que incluyen comisiones y funding, y su comportamiento se publica en una telemetría pública en vivo en modo paper trading (simulación), con ganancias y pérdidas visibles por igual.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary tg-link" href="#" target="_blank" rel="noopener">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.7 19.4c-.2 1.1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.3-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.2 13.1l-4.8-1.5c-1-.3-1.1-1 .2-1.5L20.5 2.8c.9-.3 1.6.2 1.4 1.5z"/></svg>
+            Hablar por Telegram
+          </a>
+          <a class="btn btn-ghost dash-link" href="https://carlosbasic84-prog.github.io/paper-bots-dashboard/" target="_blank" rel="noopener">Ver dashboard completo en vivo →</a>
+        </div>
+        <div class="kpis" aria-live="polite">
+          <div class="kpi"><span class="k"><span class="status-dot" id="kpi-dot"></span>Bots activos</span><span class="v" id="kpi-bots">—</span></div>
+          <div class="kpi"><span class="k">Posiciones monitorizadas</span><span class="v" id="kpi-pos">—</span></div>
+          <div class="kpi"><span class="k">Última actualización</span><span class="v" id="kpi-upd">— <small>CET</small></span></div>
+        </div>
+      </div>
+
+      <aside class="panel" aria-label="Resumen en directo">
+        <div class="panel-h"><span class="t"><span class="dot" aria-hidden="true"></span>Ranking en vivo</span><span class="tag-paper">paper trading</span></div>
+        <div class="panel-b" id="hero-rank"><div class="state" style="margin:12px 0">Cargando telemetría…</div></div>
+        <div class="panel-f"><span>Ordenado por ROI % · simulación</span><a class="dash-link" href="https://carlosbasic84-prog.github.io/paper-bots-dashboard/" target="_blank" rel="noopener" style="color:var(--cyan)">Ver todos →</a></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ESTRATEGIAS / EN DIRECTO -->
+  <section id="estrategias" aria-labelledby="strat-title">
+    <span id="directo" style="display:block;position:relative;top:-84px"></span>
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">Estrategias · En directo</div>
+        <h2 id="strat-title">Telemetría en vivo de los bots</h2>
+        <p><span class="tag-paper">telemetría en vivo (modo paper trading / simulación)</span> &nbsp;Métricas reales publicadas desde el dashboard público. Los resultados en simulación no garantizan resultados futuros ni en dinero real.</p>
+      </div>
+      <div class="toolbar">
+        <div class="seg" role="group" aria-label="Filtrar bots">
+          <button type="button" data-view="featured" aria-pressed="true">Destacados</button>
+          <button type="button" data-view="top" aria-pressed="false">Top por ROI %</button>
+          <button type="button" data-view="all" aria-pressed="false">Todos</button>
+        </div>
+        <div class="live-meta" id="live-meta">Conectando con status.json…</div>
+      </div>
+      <div class="live-grid">
+        <div>
+          <div class="bot-grid" id="bot-grid" aria-live="polite">
+            <div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>
+          </div>
+        </div>
+        <div class="feed">
+          <div class="feed-h"><h3>Actividad reciente</h3><span class="tag-paper">paper</span></div>
+          <ul id="feed-list"><li><div class="state" style="grid-column:1/-1;border:0">Cargando actividad real…</div></li></ul>
+          <div class="feed-f">Eventos reales de entradas y salidas registradas por los bots en simulación. Sin datos inventados.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CÓMO FUNCIONA -->
+  <section id="como" aria-labelledby="how-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">Cómo funciona</div>
+        <h2 id="how-title">De la estrategia al despliegue, en tres pasos</h2>
+      </div>
+      <div class="steps">
+        <div class="step"><div class="num">01</div><h3>Elige estrategia o paquete</h3><p>Elige la estrategia o el paquete que encaja con tu perfil de riesgo. Puedes revisar antes su telemetría en vivo y preguntarnos lo que necesites.</p></div>
+        <div class="step"><div class="num">02</div><h3>Pago en Bitcoin (BTC)</h3><p>Pago en Bitcoin (BTC) y confirmación directa por Telegram. Te confirmamos importe, red y condiciones por escrito antes de pagar.</p></div>
+        <div class="step"><div class="num">03</div><h3>Despliegue guiado</h3><p>Despliegue guiado con API Wallet de solo trading (sin permiso de retirada de fondos) o acceso al código fuente. Nunca necesitas entregarnos la custodia de tus fondos.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLANES -->
+  <section id="planes" aria-labelledby="plans-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">Planes</div>
+        <h2 id="plans-title">Planes de acceso</h2>
+        <p>Precios de ejemplo orientativos, editables. El precio final y las condiciones se confirman siempre por Telegram antes del pago en BTC.</p>
+      </div>
+      <div class="plans" id="plans"></div>
+      <p class="plans-note">* Planes y precios mostrados como ejemplo/editables. Ningún plan incluye garantía de rentabilidad.</p>
+
+      <div class="btc" aria-labelledby="btc-title">
+        <div>
+          <h3 id="btc-title">
+            <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#f7931a"/><path fill="#fff" d="M22.5 14.1c.3-2-1.2-3.1-3.3-3.8l.7-2.7-1.6-.4-.7 2.6c-.4-.1-.9-.2-1.3-.3l.7-2.6-1.6-.4-.7 2.7c-.3-.1-.7-.2-1-.2v0l-2.3-.6-.4 1.8s1.2.3 1.2.3c.7.2.8.6.8 1l-.8 3.1c0 0 .1 0 .2.1h-.2l-1.1 4.4c-.1.2-.3.5-.8.4 0 0-1.2-.3-1.2-.3l-.8 1.9 2.2.5c.4.1.8.2 1.2.3l-.7 2.7 1.6.4.7-2.7c.4.1.9.2 1.3.3l-.7 2.7 1.6.4.7-2.7c2.9.5 5 .3 5.9-2.3.7-2.1 0-3.3-1.5-4.1 1.1-.3 1.9-1 2.1-2.5zm-3.8 5.3c-.5 2.1-4 .9-5.1.7l.9-3.7c1.1.3 4.7.8 4.2 3zm.5-5.4c-.5 1.9-3.4.9-4.3.7l.8-3.3c.9.2 4 .7 3.5 2.6z"/></svg>
+            Pago en Bitcoin (BTC)
+          </h3>
+          <p>Aceptamos pago únicamente en Bitcoin (BTC) on-chain. Antes de enviar nada, confirma con nosotros por Telegram el plan, el importe exacto y la dirección.</p>
+          <div class="addr-label">DIRECCIÓN BTC</div>
+          <div class="addr">
+            <code id="btc-addr">PENDIENTE — insertar tu dirección BTC</code>
+            <button class="btn btn-ghost btn-sm" id="copy-btc" type="button">Copiar</button>
+          </div>
+          <div class="copied" id="copied" role="status" aria-live="polite"></div>
+          <ol class="btc-steps">
+            <li>Escríbenos por Telegram con el plan que te interesa.</li>
+            <li>Te confirmamos el importe en BTC y verificamos contigo la dirección.</li>
+            <li>Envía el pago y comparte el comprobante (TXID) por Telegram.</li>
+          </ol>
+        </div>
+        <div class="btc-cta">
+          <a class="btn btn-primary btn-block tg-link" href="#" target="_blank" rel="noopener">Enviar comprobante por Telegram</a>
+          <div class="mono" id="tg-handle" style="text-align:center;color:var(--muted);font-size:13px"></div>
+          <p style="font-size:12.5px;text-align:center">Comprueba siempre que la dirección coincide con la confirmada por Telegram. Las transacciones en Bitcoin son irreversibles.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" aria-labelledby="faq-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">FAQ</div>
+        <h2 id="faq-title">Preguntas frecuentes</h2>
+      </div>
+      <div class="faq">
+        <details open><summary>¿Garantizáis rentabilidad?</summary><p>No. Ningún sistema de trading puede garantizar beneficios. Publicamos la telemetría real de los bots, incluidas las estrategias que pierden, para que puedas juzgar con datos. El rendimiento pasado, simulado o en backtest no garantiza resultados futuros.</p></details>
+        <details><summary>¿Tengo que entregar mis fondos?</summary><p>No. Los bots pueden operar mediante una API Wallet de solo trading, que permite abrir y cerrar posiciones pero no retirar fondos. La custodia de tu capital permanece siempre en tu wallet o cuenta.</p></details>
+        <details><summary>¿Cómo funciona el pago en BTC?</summary><p>Nos escribes por Telegram, confirmamos el plan y el importe en Bitcoin, realizas el pago a la dirección confirmada y nos envías el comprobante (TXID) por Telegram para activar el acceso.</p></details>
+        <details><summary>¿Por qué mostráis datos en paper trading?</summary><p>Porque es la forma más honesta de mostrar cómo se comportan los bots con precios reales de mercado sin arriesgar capital. La simulación incluye comisiones y, según el bot, funding, pero no reproduce al 100 % el slippage, la liquidez ni la latencia de una cuenta real.</p></details>
+        <details><summary>¿Puedo ver todos los bots y no solo los destacados?</summary><p>Sí. El dashboard público muestra todos los bots en marcha, y en esta página puedes usar los filtros «Top por ROI %» y «Todos» para ver la lista completa.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div>
+      <a class="brand" href="#top">
+        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0e121a" stroke="rgba(255,255,255,.12)"/><path d="M7 22V10l9 7 9-7v12" fill="none" stroke="#34d399" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="16" cy="17" r="2" fill="#22d3ee"/></svg>
+        <span>Meta<em>vista</em></span>
+      </a>
+      <p class="copy" style="margin:12px 0 0">Sistemas cuantitativos automatizados · Contacto: <a class="tg-link mono" href="#" target="_blank" rel="noopener" id="foot-tg"></a></p>
+    </div>
+    <div class="foot-links">
+      <a href="#estrategias">Estrategias</a>
+      <a href="#directo">En directo</a>
+      <a href="#planes">Planes</a>
+      <a href="#faq">FAQ</a>
+      <a class="dash-link" href="https://carlosbasic84-prog.github.io/paper-bots-dashboard/" target="_blank" rel="noopener">Dashboard en vivo</a>
+    </div>
+  </div>
+  <div class="wrap" style="margin-top:26px">
+    <p class="disclaimer"><strong>© 2026 Metavista · Los datos mostrados corresponden a cuentas de simulación (paper trading) en tiempo real.</strong> El rendimiento pasado o simulado no garantiza resultados futuros. El trading de activos digitales conlleva riesgo de pérdida de capital.</p>
+  </div>
+</footer>
+
+<script src="config.js"></script>
+<script>
+(function () {
+  "use strict";
+  var C = (typeof METAVISTA_CONFIG !== "undefined") ? METAVISTA_CONFIG : {};
+
+  /* ---------- Config binding ---------- */
+  var tgUrl = C.telegramUrl || (C.telegramHandle ? "https://t.me/" + String(C.telegramHandle).replace(/^@/, "") : "#");
+  document.querySelectorAll(".tg-link").forEach(function (a) { a.href = tgUrl; });
+  var handle = C.telegramHandle || "";
+  var tgH = document.getElementById("tg-handle"); if (tgH) tgH.textContent = handle;
+  var fTg = document.getElementById("foot-tg"); if (fTg) fTg.textContent = handle;
+  if (C.dashboardUrl) document.querySelectorAll(".dash-link").forEach(function (a) { a.href = C.dashboardUrl; });
+
+  var addrEl = document.getElementById("btc-addr");
+  var addr = String(C.btcAddress || "");
+  var isPlaceholder = !addr || /TU_DIRECCION|PENDIENTE|\.\.\./i.test(addr);
+  if (addrEl) {
+    addrEl.textContent = isPlaceholder ? "PENDIENTE — insertar tu dirección BTC" : addr;
+    if (!isPlaceholder) addrEl.classList.add("ok");
+  }
+  var copyBtn = document.getElementById("copy-btc");
+  var copied = document.getElementById("copied");
+  if (copyBtn) copyBtn.addEventListener("click", function () {
+    if (isPlaceholder) { copied.textContent = "La dirección BTC aún no está configurada."; return; }
+    var done = function () { copied.textContent = "Dirección copiada."; setTimeout(function () { copied.textContent = ""; }, 2500); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(addr).then(done, function () { copied.textContent = addr; });
+    } else {
+      var ta = document.createElement("textarea"); ta.value = addr; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) { copied.textContent = addr; }
+      document.body.removeChild(ta);
+    }
+  });
+
+  /* ---------- Mobile menu ---------- */
+  var burger = document.getElementById("burger"), mnav = document.getElementById("mnav");
+  if (burger && mnav) {
+    burger.addEventListener("click", function () {
+      var open = mnav.classList.toggle("open");
+      burger.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    mnav.querySelectorAll("a").forEach(function (a) { a.addEventListener("click", function () { mnav.classList.remove("open"); burger.setAttribute("aria-expanded", "false"); }); });
+  }
+
+  /* ---------- Plans ---------- */
+  var plansEl = document.getElementById("plans");
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var check = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+  if (plansEl && Array.isArray(C.plans)) {
+    plansEl.innerHTML = C.plans.map(function (p) {
+      return '<article class="plan' + (p.highlighted ? " hl" : "") + '">' +
+        (p.highlighted ? '<span class="ribbon">RECOMENDADO</span>' : "") +
+        '<h3>' + esc(p.name) + '</h3><div class="tl">' + esc(p.tagline) + '</div>' +
+        '<div class="price">' + esc(p.price) + (p.period ? '<span>' + esc(p.period) + '</span>' : "") + '</div>' +
+        '<div class="pnote">' + esc(p.note) + '</div>' +
+        '<ul>' + (p.features || []).map(function (f) { return '<li>' + check + '<span>' + esc(f) + '</span></li>'; }).join("") + '</ul>' +
+        '<a class="btn ' + (p.highlighted ? "btn-primary" : "btn-ghost") + ' btn-block tg-link" href="' + esc(tgUrl) + '" target="_blank" rel="noopener">' + esc(p.cta || "Consultar") + '</a>' +
+        '</article>';
+    }).join("");
+  }
+
+  /* ---------- Live telemetry ---------- */
+  var STATUS_URL = C.statusUrl || "https://carlosbasic84-prog.github.io/paper-bots-dashboard/status.json";
+  var FEATURED = C.featuredBots || [];
+  var state = { data: null, view: "featured" };
+  var nfUSD = new Intl.NumberFormat("es-ES", { style: "currency", currency: "USD", maximumFractionDigits: 2 });
+  var nfPct = new Intl.NumberFormat("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: "exceptZero" });
+  var nfInt = new Intl.NumberFormat("es-ES");
+
+  function num(v) { return (typeof v === "number" && isFinite(v)) ? v : null; }
+  function cls(v) { return v == null ? "flat" : v > 0.0005 ? "pos" : v < -0.0005 ? "neg" : "flat"; }
+  function pct(v) { return v == null ? "—" : nfPct.format(v) + " %"; }
+  function usd(v) { return v == null ? "—" : nfUSD.format(v); }
+
+  function normalize(b) {
+    var eq = num(b.equity), st = num(b.starting_balance);
+    var roi = num(b.pnl_pct);
+    if (roi == null && eq != null && st) roi = (eq / st - 1) * 100;
+    return {
+      id: String(b.id || ""), name: String(b.name || b.id || "Bot"),
+      desc: String(b.description || ""), category: String(b.category || "Otros"),
+      running: b.running === true || b.status === "running",
+      equity: eq, start: st, roi: (eq == null ? null : roi),
+      open: num(b.open_positions_count) != null ? num(b.open_positions_count) : (Array.isArray(b.open_positions) ? b.open_positions.length : 0),
+      closed: num(b.closed_trades),
+      hist: Array.isArray(b.equity_history) ? b.equity_history.map(function (p) { return num(p && p.v); }).filter(function (v) { return v != null; }) : [],
+      trades: Array.isArray(b.recent_trades) ? b.recent_trades : []
+    };
+  }
+
+  function spark(vals, positive) {
+    if (!vals || vals.length < 2) return '<svg class="spark" viewBox="0 0 200 46" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="23" x2="200" y2="23" stroke="rgba(255,255,255,.08)" stroke-dasharray="3 4"/></svg>';
+    var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals), span = (max - min) || 1;
+    var pts = vals.map(function (v, i) { var x = (i / (vals.length - 1)) * 200; var y = 42 - ((v - min) / span) * 38; return x.toFixed(1) + "," + y.toFixed(1); });
+    var col = positive ? "#34d399" : "#fb7185";
+    var id = "g" + Math.random().toString(36).slice(2, 8);
+    return '<svg class="spark" viewBox="0 0 200 46" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + col + '" stop-opacity=".28"/><stop offset="1" stop-color="' + col + '" stop-opacity="0"/></linearGradient></defs>' +
+      '<polygon points="0,46 ' + pts.join(" ") + ' 200,46" fill="url(#' + id + ')"/><polyline points="' + pts.join(" ") + '" fill="none" stroke="' + col + '" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>';
+  }
+
+  function botCard(b) {
+    var feat = FEATURED.indexOf(b.id) !== -1;
+    return '<article class="bot' + (feat ? " feat" : "") + '">' +
+      '<div class="bot-top"><div><div class="bot-name"><span class="status-dot' + (b.running ? "" : " off") + '" title="' + (b.running ? "En marcha" : "Detenido") + '"></span>' + esc(b.name) + '</div>' +
+      '<span class="bot-cat">' + esc(b.category) + '</span></div>' +
+      '<div class="bot-roi ' + cls(b.roi) + '">' + pct(b.roi) + '<small>ROI · PAPER</small></div></div>' +
+      spark(b.hist, (b.roi || 0) >= 0) +
+      '<dl class="bot-stats">' +
+      '<div><dt>Equity</dt><dd>' + usd(b.equity) + '</dd></div>' +
+      '<div><dt>Pos. abiertas</dt><dd>' + nfInt.format(b.open || 0) + '</dd></div>' +
+      '<div><dt>Cerradas</dt><dd>' + (b.closed == null ? "—" : nfInt.format(b.closed)) + '</dd></div>' +
+      '</dl></article>';
+  }
+
+  function renderBots() {
+    var grid = document.getElementById("bot-grid");
+    if (!state.data) return;
+    var bots = state.data.bots;
+    var list;
+    if (state.view === "featured") {
+      list = FEATURED.map(function (id) { return bots.find(function (b) { return b.id === id; }); }).filter(Boolean);
+      if (!list.length) list = bots.slice(0, 4);
+    } else if (state.view === "top") {
+      list = bots.filter(function (b) { return b.roi != null; }).sort(function (a, b) { return b.roi - a.roi; }).slice(0, 8);
+    } else {
+      list = bots.slice().sort(function (a, b) { return (b.roi == null ? -1e9 : b.roi) - (a.roi == null ? -1e9 : a.roi); });
+    }
+    grid.innerHTML = list.length ? list.map(botCard).join("") : '<div class="state">No hay bots que mostrar.</div>';
+  }
+
+  function renderHeroRank(bots) {
+    var el = document.getElementById("hero-rank");
+    var top = bots.filter(function (b) { return b.roi != null; }).sort(function (a, b) { return b.roi - a.roi; }).slice(0, 5);
+    el.innerHTML = top.map(function (b, i) {
+      return '<div class="mini-row"><div style="min-width:0"><div class="n">' + (i + 1) + '. ' + esc(b.name) + '</div><div class="s">' + esc(b.category) + ' · ' + usd(b.equity) + ' · ' + nfInt.format(b.open || 0) + ' abiertas</div></div>' +
+        '<div class="r ' + cls(b.roi) + '">' + pct(b.roi) + '</div></div>';
+    }).join("") || '<div class="state">Sin datos disponibles.</div>';
+  }
+
+  function cleanText(t) {
+    return String(t || "")
+      .replace(/^\s*\[?\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?(\s*(CET|CEST|UTC))?\]?\s*\|?\s*/, "")
+      .replace(/\/(workspace|home|cursor)\/\S+/g, "")
+      .replace(/\s+/g, " ").trim();
+  }
+  function eventKind(text, kind) {
+    var t = text.toUpperCase();
+    if (/\b(CERRAR|CLOSE|CLOSED|EXIT|VENTA PAPER|SETTLE|STOP-LOSS)\b/.test(t)) return ["close", "SALIDA"];
+    if (/\b(ABRIR|OPEN|COMPRA PAPER|FILL|ORDEN|EXEC|PIRAMIDE|BUY)\b/.test(t)) return ["open", "ENTRADA"];
+    return kind === "exit" ? ["close", "SALIDA"] : ["", "EVENTO"];
+  }
+  function renderFeed(bots) {
+    var ul = document.getElementById("feed-list");
+    var evs = [];
+    bots.forEach(function (b) {
+      b.trades.forEach(function (tr) {
+        var txt = cleanText(tr && tr.text);
+        if (!txt || !tr.t) return;
+        if (/\b(RECHAZ|DENY|SKIP|BLOQUE|VETO)/i.test(txt)) return;
+        var k = eventKind(txt, tr.kind);
+        if (!k[0]) return;
+        evs.push({ t: String(tr.t), bot: b.name, txt: txt, k: k, key: b.name + "|" + String(tr.t) + "|" + txt.replace(/trozo \d+\/\d+/gi, "trozo") });
+      });
+    });
+    var seen = {};
+    evs.sort(function (a, b) { return b.t.localeCompare(a.t); });
+    evs = evs.filter(function (e) { if (seen[e.key]) { seen[e.key].n++; return false; } seen[e.key] = e; e.n = 1; return true; });
+    evs.forEach(function (e) { if (e.n > 1) e.txt = e.txt.replace(/trozo (\d+)\/(\d+)/i, "en " + e.n + " trozos (de $2)") ; });
+    evs.sort(function (a, b) { return b.t.localeCompare(a.t); });
+    evs = evs.slice(0, 14);
+    ul.innerHTML = evs.length ? evs.map(function (e) {
+      return '<li><span class="kind ' + e.k[0] + '">' + e.k[1] + '</span><div style="min-width:0"><div class="ev-top"><span class="ev-bot">' + esc(e.bot) + '</span><span class="ev-t">' + esc(e.t.slice(0, 8)) + ' CET</span></div><div class="ev-txt" title="' + esc(e.txt) + '">' + esc(e.txt) + '</div></div></li>';
+    }).join("") : '<li><div class="state" style="grid-column:1/-1;border:0">Todavía no hay entradas o salidas registradas en esta sesión.</div></li>';
+  }
+
+  function renderAll(d) {
+    var bots = (Array.isArray(d.bots) ? d.bots : []).map(normalize);
+    state.data = { bots: bots, raw: d };
+    var s = d.summary || {};
+    var total = num(s.bots_total) != null ? s.bots_total : bots.length;
+    var running = num(s.bots_running) != null ? s.bots_running : bots.filter(function (b) { return b.running; }).length;
+    var openPos = num(s.open_positions) != null ? s.open_positions : bots.reduce(function (a, b) { return a + (b.open || 0); }, 0);
+    document.getElementById("kpi-bots").textContent = running + "/" + total;
+    document.getElementById("kpi-pos").textContent = nfInt.format(openPos);
+    var ts = String(d.generated_at || d.published_at_cet || "");
+    var hhmm = (ts.match(/(\d{2}:\d{2})/) || [])[1] || "—";
+    document.getElementById("kpi-upd").innerHTML = esc(hhmm) + ' <small>' + esc(d.tz_label || "CET") + '</small>';
+    document.getElementById("kpi-dot").classList.toggle("off", running === 0);
+    document.getElementById("live-meta").textContent = "Actualizado " + (ts || "—") + " " + (d.tz_label || "CET") + " · " + bots.length + " bots · modo paper";
+    renderHeroRank(bots);
+    renderBots();
+    renderFeed(bots);
+  }
+
+  function fail() {
+    if (state.data) { document.getElementById("live-meta").textContent = "No se pudo refrescar la telemetría; se muestran los últimos datos cargados."; return; }
+    document.getElementById("bot-grid").innerHTML = '<div class="state" style="grid-column:1/-1">La telemetría en vivo no está disponible ahora mismo. Puedes consultarla en el <a class="dash-link" style="color:var(--cyan)" href="' + esc(C.dashboardUrl || "https://carlosbasic84-prog.github.io/paper-bots-dashboard/") + '" target="_blank" rel="noopener">dashboard público</a>.</div>';
+    document.getElementById("hero-rank").innerHTML = '<div class="state" style="margin:12px 0">Telemetría no disponible ahora mismo.</div>';
+    document.getElementById("feed-list").innerHTML = '<li><div class="state" style="grid-column:1/-1;border:0">Actividad no disponible ahora mismo.</div></li>';
+    document.getElementById("live-meta").textContent = "Sin conexión con status.json";
+  }
+
+  function load() {
+    var url = STATUS_URL + (STATUS_URL.indexOf("?") === -1 ? "?" : "&") + "t=" + Math.floor(Date.now() / 60000);
+    return fetch(url, { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(renderAll)
+      .catch(function (e) { console.warn("Metavista: telemetría no disponible:", e && e.message); fail(); });
+  }
+
+  document.querySelectorAll(".seg button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      state.view = btn.getAttribute("data-view");
+      document.querySelectorAll(".seg button").forEach(function (b) { b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+      renderBots();
+    });
+  });
+
+  load();
+  setInterval(load, C.refreshMs || 60000);
+})();
+</script>
+</body>
+</html>
